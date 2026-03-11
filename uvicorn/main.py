@@ -419,7 +419,7 @@ def main(
     use_colors: bool,
     app_dir: str,
     h11_max_incomplete_event_size: int | None,
-    factory: bool,
+    factory: bool | str,
 ) -> None:
     run(
         app,

@@ -225,7 +225,7 @@ class Config:
         ssl_ca_certs: str | os.PathLike[str] | None = None,
         ssl_ciphers: str = "TLSv1",
         headers: list[tuple[str, str]] | None = None,
-        factory: bool = False,
+        factory: bool | str = False,
         h11_max_incomplete_event_size: int | None = None,
     ):
         self.app = app
@@ -442,7 +442,11 @@ class Config:
             sys.exit(1)
 
         try:
-            self.loaded_app = self.loaded_app()
+            if self.factory and isinstance(self.factory, str):
+                logger.info("Load with ASGI app factory: %s.", self.factory)
+                self.loaded_app = import_from_string(self.factory)(self.loaded_app)()
+            else:
+                self.loaded_app = self.loaded_app()
         except TypeError as exc:
             if self.factory:
                 logger.error("Error loading ASGI app factory: %s", exc)
